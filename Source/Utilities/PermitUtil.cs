@@ -84,11 +84,14 @@ public static class PermitUtil
     {
         if (permit.OnCooldown || !permit.AutoUse() || pawn.royalty == null || pawn.Downed || pawn.IsSlave || pawn.IsQuestLodger())
             return false;
+        // Like vanilla, don't allow calling aid from a hostile faction
+        if (permit.Faction == null || permit.Faction.HostileTo(Faction.OfPlayer))
+            return false;
 
         var caravan = pawn.GetCaravan();
         if (caravan != null)
         {
-            if (!pawn.royalty.UsePermitsOnCaravans())
+            if (!pawn.royalty.UsePermitsOnCaravans() || !permit.Permit.usableOnWorldMap)
                 return false;
             if (permit.Permit.Worker is not RoyalTitlePermitWorker_DropResources caravanPermit)
                 return false;
@@ -103,7 +106,13 @@ public static class PermitUtil
 
         if (pawn.Map == null || !pawn.Spawned)
             return false;
-        if (pawn.royalty.UsePermitsOnColonyMapsOnly() && pawn.Map.ParentFaction != Faction.OfPlayerSilentFail)
+        var map = pawn.Map;
+        if (pawn.royalty.UsePermitsOnColonyMapsOnly() && map.ParentFaction != Faction.OfPlayerSilentFail)
+            return false;
+        // Same map restrictions as vanilla's call aid gizmo and RoyalTitlePermitWorker.AidDisabled_NewTemp
+        if (map.generatorDef.isUnderground || (map.IsPocketMap && map.generatorDef.disableCallAid))
+            return false;
+        if (permit.Permit.layerBlacklist?.Contains(map.Tile.LayerDef) == true)
             return false;
 
         if (permit.Permit.Worker is not RoyalTitlePermitWorker_Targeted targetedPermit)
@@ -117,10 +126,10 @@ public static class PermitUtil
             return false;
 
         targetedPermit.caller = pawn;
-        targetedPermit.map = pawn.Map;
+        targetedPermit.map = map;
         targetedPermit.free = true;
 
-        targetedPermit.OrderForceTarget(/*GetDropSpot(pawn.Map) ?? */DropCellFinder.TradeDropSpot(pawn.Map));
+        targetedPermit.OrderForceTarget(/*GetDropSpot(map) ?? */DropCellFinder.TradeDropSpot(map));
         return true;
     }
 
