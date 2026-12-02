@@ -121,7 +121,7 @@ public class Dialog_ConfigureAutoPermits : Window
     private void DrawFaction(Rect inRect, ref float pos, FactionPermit permit, ref Faction currentFaction)
     {
         // If a faction is changed, or a new one is picked
-        if (currentFaction == permit.Faction || pos <= 0)
+        if (currentFaction == permit.Faction)
             return;
 
         if (pos > 0)
