@@ -7,7 +7,6 @@ using AutoPermits.Dialogs;
 using AutoPermits.Utilities;
 using HarmonyLib;
 using RimWorld;
-using UnityEngine;
 using Verse;
 
 namespace AutoPermits.HarmonyPatches;
@@ -19,7 +18,7 @@ public static class InsertManageAutoPermitOption
     {
         var method = MethodUtil.GetLambda(typeof(Pawn_RoyaltyTracker), nameof(Pawn_RoyaltyTracker.RoyalAidGizmo), lambdaOrdinal: 0);
         if (method.ReturnType != typeof(void))
-            Log.Error($"[{AutoPermitsModCore.ModName}] - Configure float menu option may not work, Pawn_RoyaltyTracker.RoyalAidGizmo lambda to return void, actual value: {method.ReturnType}");
+            Log.Error($"[{AutoPermitsModCore.ModName}] - Configure float menu option may not work, expected Pawn_RoyaltyTracker.RoyalAidGizmo lambda to return void, actual return type: {method.ReturnType}");
 
         return method;
     }
@@ -47,7 +46,7 @@ public static class InsertManageAutoPermitOption
         var patchCount = 0;
 
         if (index < 0)
-            throw new Exception($"[{AutoPermitsModCore.ModName}] - Failed to find correct index for the local of type List<string>");
+            throw new Exception($"[{AutoPermitsModCore.ModName}] - Failed to find correct index for the local of type List<FloatMenuOption> in method {baseMethod.GetNameWithNamespace()}");
 
         foreach (var ci in instr)
         {
@@ -65,6 +64,6 @@ public static class InsertManageAutoPermitOption
 
         const int expectedPatches = 1;
         if (patchCount != expectedPatches)
-            Log.Error($"[{AutoPermitsModCore.ModName}] - patched incorrect number of calls to Messages.Message (expected: {expectedPatches}, patched: {patchCount}) for method {baseMethod.GetNameWithNamespace()}");
+            Log.Error($"[{AutoPermitsModCore.ModName}] - inserted the configure float menu option an incorrect number of times (expected: {expectedPatches}, patched: {patchCount}) for method {baseMethod.GetNameWithNamespace()}");
     }
 }
