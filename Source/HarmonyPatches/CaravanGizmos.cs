@@ -15,7 +15,7 @@ public static class CaravanGizmos
 
     private static Command_Action GetConfigureGizmo(Caravan caravan)
     {
-        if (caravan.PawnsListForReading.Any(pawn => pawn.royalty?.AllFactionPermits.Any(permit => permit.IsResourcePermit()) == true))
+        if (caravan.IsPlayerControlled && caravan.PawnsListForReading.Any(pawn => pawn.royalty?.AllFactionPermits.Any(permit => permit.IsResourcePermit()) == true))
         {
             return new Command_Action
             {
