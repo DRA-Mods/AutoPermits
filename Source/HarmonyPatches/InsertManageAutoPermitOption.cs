@@ -53,9 +53,9 @@ public static class InsertManageAutoPermitOption
         {
             yield return ci;
 
-            if (ci.IsStloc(index))
+            if (ci.IsStloc() && ci.LocalIndex() == index)
             {
-                yield return TranspilerUtil.GetLdlocForIndex(index); // Load in the list
+                yield return CodeInstruction.LoadLocal(index); // Load in the list
                 yield return new CodeInstruction(OpCodes.Ldarg_0); // Load in "this"
                 yield return new CodeInstruction(OpCodes.Call, insertion);
 
