@@ -1,5 +1,4 @@
-﻿using System;
-using AutoPermits.Utilities;
+﻿using AutoPermits.Utilities;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -17,10 +16,15 @@ public static class CaravanPermitUse
         // if (!__instance.pawn.IsCaravanMember() || !__instance.UsePermitsOnCaravans() || __instance.pawn.RaceProps.Animal)
         //     return;
 
-        // Same loop that's used in Vanilla, but only when a pawn is spawned and non-animal
+        // Each call covers the ticks (now - delta, now], so only trigger if the cooldown ended within that range.
+        // This results in exactly 1 attempt per cooldown, and never while the permit is still on cooldown.
         foreach (var permit in __instance.AllFactionPermits)
         {
-            if (permit.LastUsedTick > 0 && Math.Abs(Find.TickManager.TicksGame - permit.LastUsedTick - permit.Permit.CooldownTicks) < delta)
+            if (permit.LastUsedTick <= 0)
+                continue;
+
+            var ticksSinceCooldownEnd = Find.TickManager.TicksGame - permit.LastUsedTick - permit.Permit.CooldownTicks;
+            if (ticksSinceCooldownEnd >= 0 && ticksSinceCooldownEnd < delta)
                 permit.TryTriggerPermit(__instance.pawn);
         }
     }
