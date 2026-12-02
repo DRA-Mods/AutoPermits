@@ -1,4 +1,5 @@
-﻿using HarmonyLib;
+﻿using System.Reflection;
+using HarmonyLib;
 using Multiplayer.API;
 using Verse;
 
@@ -14,7 +15,7 @@ public class AutoPermitsModCore : Mod
     {
         LongEventHandler.ExecuteWhenFinished(() =>
         {
-            Harmony.PatchAll();
+            Harmony.PatchAll(Assembly.GetExecutingAssembly());
             if (MP.enabled)
                 MP.RegisterAll();
         });

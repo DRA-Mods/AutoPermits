@@ -1,14 +1,16 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net48</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <LangVersion>latest</LangVersion>
         <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-        <OutputPath>..\1.6\Assemblies\</OutputPath>
+        <OutputPath>..\1.7\Assemblies\</OutputPath>
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
         <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
         <DebugType>portable</DebugType>
+        <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+        <GenerateDependencyFile>false</GenerateDependencyFile>
         <PublicizeAsReferenceAssemblies>false</PublicizeAsReferenceAssemblies>
         <RootNamespace>AutoPermits</RootNamespace>
         <Configurations>Debug;Release</Configurations>
@@ -16,23 +18,22 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Krafs.Publicizer" Version="2.3.0">
+        <PackageReference Include="Krafs.Publicizer" Version="2.3.2">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Krafs.Rimworld.Ref" Version="1.6.4566" />
-        <PackageReference Include="Lib.Harmony" Version="2.4.1" ExcludeAssets="runtime" />
+        <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5026-unstable" />
+        <PackageReference Include="Lib.Harmony" Version="3.0.0-rc.9" ExcludeAssets="runtime" />
         <PackageReference Include="RimWorld.MultiplayerAPI" Version="0.6.0" />
-        <PackageReference Include="Zetrith.Prepatcher" Version="1.2.0" />
     </ItemGroup>
 
     <ItemGroup>
         <None Remove=".editorconfig"/>
         <None Remove="mono_crash.*.json"/>
         <None Include="..\About\**" LinkBase="Common\About"/>
-        <None Include="..\1.6\Defs\**" LinkBase="Common\Defs"/>
+        <None Include="..\1.7\Defs\**" LinkBase="Common\Defs"/>
         <None Include="..\Languages\**" LinkBase="Common\Languages"/>
-        <None Include="..\1.6\Patches\**" LinkBase="Common\Patches"/>
+        <None Include="..\1.7\Patches\**" LinkBase="Common\Patches"/>
     </ItemGroup>
 
     <ItemGroup>

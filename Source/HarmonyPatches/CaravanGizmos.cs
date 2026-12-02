@@ -13,7 +13,7 @@ public static class CaravanGizmos
     public static IEnumerable<Gizmo> Postfix(IEnumerable<Gizmo> gizmos, Caravan __instance)
         => gizmos.ConcatIfNotNull(GetConfigureGizmo(__instance));
 
-    private static Gizmo GetConfigureGizmo(Caravan caravan)
+    private static Command_Action GetConfigureGizmo(Caravan caravan)
     {
         if (caravan.PawnsListForReading.Any(pawn => pawn.royalty?.AllFactionPermits.Any(permit => permit.IsResourcePermit()) == true))
         {

@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Linq;
 using HarmonyLib;
-using Prepatcher;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
+using Waylith.Injection;
 
 namespace AutoPermits.Utilities;
 
@@ -49,8 +49,7 @@ public static class PermitUtil
         }
     }
 
-    [PrepatcherField]
-    [Prepatcher.DefaultValue(false)]
+    [InjectedField(Default = false)]
     public static extern ref bool AutoUse(this FactionPermit permit);
 
     public static bool IsResourcePermit(this FactionPermit permit)

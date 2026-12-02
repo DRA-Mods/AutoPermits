@@ -1,15 +1,13 @@
-﻿using Prepatcher;
-using RimWorld;
+﻿using RimWorld;
+using Waylith.Injection;
 
 namespace AutoPermits.Utilities;
 
 public static class RoyaltyUtil
 {
-    [PrepatcherField]
-    [DefaultValue(false)]
+    [InjectedField(Default = false)]
     public static extern ref bool UsePermitsOnCaravans(this Pawn_RoyaltyTracker royalty);
 
-    [PrepatcherField]
-    [DefaultValue(true)]
+    [InjectedField(Default = true)]
     public static extern ref bool UsePermitsOnColonyMapsOnly(this Pawn_RoyaltyTracker royalty);
 }
