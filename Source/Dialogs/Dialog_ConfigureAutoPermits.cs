@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using AutoPermits.Utilities;
 using Multiplayer.API;
 using RimWorld;
@@ -50,8 +51,8 @@ public class Dialog_ConfigureAutoPermits : Window
         // May as well be safe and add special handling for those just in case.
         var factionCount = permits.Select(p => p.Faction).Distinct().Count();
         permits = (factionCount > 1
-            ? permits.OrderBy(p => p.Faction.def.defName).ThenBy(p => p.Permit.defName)
-            : permits.OrderBy(p => p.Permit.defName)).ToList();
+            ? permits.OrderBy(p => p.Faction.def.defName, StringComparer.Ordinal).ThenBy(p => p.Permit.defName, StringComparer.Ordinal)
+            : permits.OrderBy(p => p.Permit.defName, StringComparer.Ordinal)).ToList();
 
         var height = permits.Count * SingleRowWithSpacingOffset;
         if (factionCount > 1) height += factionCount * SingleRowWithSpacingOffset + (factionCount - 1) * LineOffset * 2;
