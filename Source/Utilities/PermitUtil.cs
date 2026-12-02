@@ -120,7 +120,7 @@ public static class PermitUtil
 
         if (targetedPermit is RoyalTitlePermitWorker_DropResources resourcePermit)
             resourcePermit.faction = permit.Faction;
-        else if (StoneDropType != null && StoneDropType.IsInstanceOfType(permit))
+        else if (StoneDropType != null && StoneDropType.IsInstanceOfType(targetedPermit))
             StoneDropFactionField(targetedPermit) = permit.Faction;
         else
             return false;
