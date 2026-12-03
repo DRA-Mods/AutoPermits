@@ -54,8 +54,8 @@ public class Dialog_ConfigureAutoPermits : Window
             ? permits.OrderBy(p => p.Faction.def.defName, StringComparer.Ordinal).ThenBy(p => p.Permit.defName, StringComparer.Ordinal)
             : permits.OrderBy(p => p.Permit.defName, StringComparer.Ordinal)).ToList();
 
-        var height = permits.Count * SingleRowWithSpacingOffset;
-        if (factionCount > 1) height += factionCount * SingleRowWithSpacingOffset + (factionCount - 1) * LineOffset * 2;
+        var height = permits.Count * SingleRowOffset;
+        if (factionCount > 1) height += factionCount * SingleRowOffset + (factionCount - 1) * LineOffset * 2;
 
         Faction currentFaction = null;
         var pos = 0f;
