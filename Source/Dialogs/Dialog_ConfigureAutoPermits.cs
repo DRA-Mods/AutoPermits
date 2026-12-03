@@ -37,7 +37,7 @@ public class Dialog_ConfigureAutoPermits : Window
             return;
         }
 
-        permits = permits.Where(PermitUtil.IsResourcePermit).ToList();
+        permits = [.. permits.Where(PermitUtil.IsResourcePermit)];
         if (permits.Count == 0)
         {
             Widgets.Label(GetRect(0, inRect), "AP_NoValidPermits".Translate(royalPawn.Named("PAWN")));
