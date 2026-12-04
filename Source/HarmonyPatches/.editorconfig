@@ -1,0 +1,11 @@
+[*.cs]
+dotnet_naming_rule.parameters_rule.symbols = parameters_symbols
+dotnet_naming_rule.parameters_rule.style = lower_camel_case_style
+dotnet_naming_rule.parameters_rule.severity = warning
+dotnet_naming_rule.parameters_rule.import_to_resharper = as_predefined
+dotnet_naming_rule.parameters_rule.resharper_style = aaBb, __ + aaBb, ___ + aaBb
+
+dotnet_naming_symbols.parameters_symbols.applicable_kinds = parameter
+dotnet_naming_symbols.parameters_symbols.applicable_accessibilities = *
+
+dotnet_naming_style.lower_camel_case_style.capitalization = camel_case
