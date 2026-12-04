@@ -15,6 +15,7 @@
         <RootNamespace>AutoPermits</RootNamespace>
         <Configurations>Debug;Release</Configurations>
         <Platforms>AnyCPU</Platforms>
+        <DiscoverEditorConfigFiles>false</DiscoverEditorConfigFiles>
     </PropertyGroup>
 
     <ItemGroup>
@@ -28,7 +29,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <None Remove=".editorconfig"/>
+        <None Remove="**\.editorconfig"/>
         <None Remove="mono_crash.*.json"/>
         <None Include="..\About\**" LinkBase="Common\About"/>
         <None Include="..\1.7\Defs\**" LinkBase="Common\Defs"/>
