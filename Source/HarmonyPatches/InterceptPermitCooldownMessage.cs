@@ -42,7 +42,7 @@
 //                 ci.opcode = OpCodes.Call;
 //                 ci.operand = replacement;
 //
-//                 yield return TranspilerUtil.GetLdlocForIndex(index);
+//                 yield return CodeInstruction.LoadLocal(index);
 //                 patchCount++;
 //             }
 //
