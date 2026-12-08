@@ -17,7 +17,7 @@ public class AutoPermitsModCore : Mod
         {
             Harmony.PatchAll(Assembly.GetExecutingAssembly());
             if (MP.enabled)
-                MP.RegisterAll();
+                MP.RegisterAll(Assembly.GetExecutingAssembly());
         });
     }
 }
