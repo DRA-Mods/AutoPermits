@@ -1,5 +1,4 @@
-﻿using System;
-using System.Linq;
+﻿using System.Collections.Generic;
 using AutoPermits.Utilities;
 using Multiplayer.API;
 using RimWorld;
@@ -16,6 +15,8 @@ public class Dialog_ConfigureAutoPermits : Window
 
     private Vector2 scrollPos = Vector2.zero;
     private readonly Pawn royalPawn;
+    // Refilled every frame, only reused to avoid allocating a new list each time
+    private readonly List<FactionPermit> resourcePermits = [];
 
     public Dialog_ConfigureAutoPermits(Pawn pawn)
     {
@@ -37,7 +38,15 @@ public class Dialog_ConfigureAutoPermits : Window
             return;
         }
 
-        permits = [.. permits.Where(PermitUtil.IsResourcePermit)];
+        resourcePermits.Clear();
+        foreach (var permit in permits)
+        {
+            // Permits without a faction can't be used, so there's nothing to configure
+            if (permit.Faction != null && permit.IsResourcePermit())
+                resourcePermits.Add(permit);
+        }
+
+        permits = resourcePermits;
         if (permits.Count == 0)
         {
             Widgets.Label(GetRect(0, inRect), "AP_NoValidPermits".Translate(royalPawn.Named("PAWN")));
@@ -49,10 +58,13 @@ public class Dialog_ConfigureAutoPermits : Window
 
         // Is there any mod that adds permits to factions others than Empire?
         // May as well be safe and add special handling for those just in case.
-        var factionCount = permits.Select(p => p.Faction).Distinct().Count();
-        permits = (factionCount > 1
-            ? permits.OrderBy(p => p.Faction.def.defName, StringComparer.Ordinal).ThenBy(p => p.Permit.defName, StringComparer.Ordinal)
-            : permits.OrderBy(p => p.Permit.defName, StringComparer.Ordinal)).ToList();
+        permits.Sort(ComparePermits);
+        var factionCount = 1;
+        for (var i = 1; i < permits.Count; i++)
+        {
+            if (permits[i].Faction != permits[i - 1].Faction)
+                factionCount++;
+        }
 
         var height = permits.Count * SingleRowOffset;
         if (factionCount > 1) height += factionCount * SingleRowOffset + (factionCount - 1) * LineOffset * 2;
@@ -83,25 +95,23 @@ public class Dialog_ConfigureAutoPermits : Window
 
         Widgets.Label(GetRect(0, inRect), "AP_AutoPermitExplanation".Translate());
 
-        var prev = royalPawn.royalty.UsePermitsOnCaravans();
-        var value = prev;
-        var rect = GetRect(SingleRowWithSpacingOffset, inRect);
-        Widgets.CheckboxLabeled(rect, "AP_UseOnCaravan".Translate(), ref value);
-        TooltipHandler.TipRegion(rect, "AP_UseOnCaravan_Tooltip".Translate());
-        if (value != prev)
+        if (DrawSettingCheckbox(GetRect(SingleRowWithSpacingOffset, inRect), "AP_UseOnCaravan", royalPawn.royalty.UsePermitsOnCaravans(), out var value))
             SetUseOnCaravan(royalPawn, value);
-
-        prev = royalPawn.royalty.UsePermitsOnColonyMapsOnly();
-        value = prev;
-        rect = GetRect(SingleRowWithSpacingOffset * 2, inRect);
-        Widgets.CheckboxLabeled(rect, "AP_ColonyMapsOnly".Translate(), ref value);
-        TooltipHandler.TipRegion(rect, "AP_ColonyMapsOnly_Tooltip".Translate());
-        if (value != prev)
+        if (DrawSettingCheckbox(GetRect(SingleRowWithSpacingOffset * 2, inRect), "AP_ColonyMapsOnly", royalPawn.royalty.UsePermitsOnColonyMapsOnly(), out value))
             SetColonyMapsOnly(royalPawn, value);
 
         Widgets.DrawLineHorizontal(0, SingleRowWithSpacingOffset * 3.5f, inRect.width);
 
         Widgets.EndGroup();
+    }
+
+    // Returns true if the player changed the value
+    private static bool DrawSettingCheckbox(Rect rect, string key, bool current, out bool value)
+    {
+        value = current;
+        Widgets.CheckboxLabeled(rect, key.Translate(), ref value);
+        TooltipHandler.TipRegion(rect, (key + "_Tooltip").Translate());
+        return value != current;
     }
 
     private void DrawFooter(Rect inRect)
@@ -127,7 +137,7 @@ public class Dialog_ConfigureAutoPermits : Window
         if (pos > 0)
         {
             pos += LineOffset;
-            if (scrollPos.y - LineOffset <= pos && scrollPos.y + inRect.height >= pos)
+            if (ShouldDraw(pos, inRect, LineOffset))
                 Widgets.DrawLineHorizontal(0, pos, inRect.width);
             pos += LineOffset;
         }
@@ -147,9 +157,9 @@ public class Dialog_ConfigureAutoPermits : Window
             var prev = permit.AutoUse();
             var value = prev;
 
-            Widgets.CheckboxLabeled(GetRect(pos, inRect), permit.Permit.LabelCap, ref prev);
+            Widgets.CheckboxLabeled(GetRect(pos, inRect), permit.Permit.LabelCap, ref value);
             if (prev != value)
-                SetAutoPermitState(royalPawn, permit.Permit, permit.Faction, prev);
+                SetAutoPermitState(royalPawn, permit.Permit, permit.Faction, value);
         }
 
         pos += SingleRowOffset;
@@ -189,5 +199,14 @@ public class Dialog_ConfigureAutoPermits : Window
 
     private static Rect GetRect(float pos, Rect inRect) => new(0, pos, inRect.width, SingleRowOffset);
 
-    private bool ShouldDraw(float pos, Rect inRect) => scrollPos.y - SingleRowOffset <= pos && scrollPos.y + inRect.height >= pos;
+    private bool ShouldDraw(float pos, Rect inRect, float margin = SingleRowOffset) => scrollPos.y - margin <= pos && scrollPos.y + inRect.height >= pos;
+
+    private static int ComparePermits(FactionPermit a, FactionPermit b)
+    {
+        var result = string.CompareOrdinal(a.Faction.def.defName, b.Faction.def.defName);
+        // Keep factions that share a def in separate groups
+        if (result == 0)
+            result = a.Faction.loadID.CompareTo(b.Faction.loadID);
+        return result != 0 ? result : string.CompareOrdinal(a.Permit.defName, b.Permit.defName);
+    }
 }
