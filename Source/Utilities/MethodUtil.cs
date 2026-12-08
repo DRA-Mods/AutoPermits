@@ -17,11 +17,11 @@ public static class MethodUtil
     private const string LocalFunctionInfix = "g__";
     private const string EnumerableStateMachineInfix = "d__";
 
-    public static MethodInfo GetLambda(Type parentType, string parentMethod = null, MethodType parentMethodType = MethodType.Normal, Type[] parentArgs = null, int lambdaOrdinal = 0)
+    public static MethodInfo GetLambda(Type parentType, string parentMethod, Type[] parentArgs = null, int lambdaOrdinal = 0)
     {
-        var parent = GetMethod(parentType, parentMethod, parentMethodType, parentArgs);
+        var parent = parentType.DeclaredMethod(parentMethod, parentArgs);
         if (parent == null)
-            throw new Exception($"[{AutoPermitsModCore.ModName}] - Couldn't find parent method ({parentMethodType}) {parentType}::{parentMethod}");
+            throw new Exception($"[{AutoPermitsModCore.ModName}] - Couldn't find parent method {parentType}::{parentMethod}");
 
         var parentId = GetMethodDebugId(parent);
 
@@ -51,39 +51,6 @@ public static class MethodUtil
             throw new Exception($"[{AutoPermitsModCore.ModName}] - Couldn't find lambda {lambdaOrdinal} in parent method {parentType}::{parent.Name} (parent method id: {parentId})");
 
         return lambda;
-    }
-
-    public static MethodInfo GetLocalFunc(Type parentType, string parentMethod = null, MethodType parentMethodType = MethodType.Normal, Type[] parentArgs = null, string localFunc = null)
-    {
-        var parent = GetMethod(parentType, parentMethod, parentMethodType, parentArgs);
-        if (parent == null)
-            throw new Exception($"[{AutoPermitsModCore.ModName}] - Couldn't find parent method ({parentMethodType}) {parentType}::{parentMethod}");
-
-        var parentId = GetMethodDebugId(parent);
-
-        // Example: <>c__DisplayClass10_
-        var displayClassPrefix = $"{DisplayClassPrefix}{parentId}_";
-
-        // Example: <DoWindowContents>g__Start|
-        var localFuncPrefix = $"<{parentMethod}>{LocalFunctionInfix}{localFunc}|";
-
-        // Example: <DoWindowContents>g__Start|10
-        var localFuncPrefixWithId = $"<{parentMethod}>{LocalFunctionInfix}{localFunc}|{parentId}";
-
-        var candidates = parentType.GetNestedTypes(AccessTools.all)
-            .Where(t => t.Name.StartsWith(displayClassPrefix))
-            .SelectMany(t => t.GetDeclaredMethods())
-            .Where(m => m.Name.StartsWith(localFuncPrefix))
-            .Concat(parentType.GetDeclaredMethods().Where(m => m.Name.StartsWith(localFuncPrefixWithId)))
-            .ToArray();
-
-        if (candidates.Length == 0)
-            throw new Exception($"[{AutoPermitsModCore.ModName}] - Couldn't find local function {localFunc} in parent method {parentType}::{parent.Name} (parent method id: {parentId})");
-
-        if (candidates.Length > 1)
-            throw new Exception($"[{AutoPermitsModCore.ModName}] - Ambiguous local function {localFunc} in parent method {parentType}::{parent.Name} (parent method id: {parentId})");
-
-        return candidates[0];
     }
 
     // Based on https://github.com/dotnet/roslyn/blob/main/src/Compilers/CSharp/Portable/Symbols/Synthesized/GeneratedNameKind.cs
@@ -129,50 +96,6 @@ public static class MethodUtil
         }
 
         throw new Exception($"[{AutoPermitsModCore.ModName}] - Couldn't determine debug id for parent method {method.DeclaringType}::{method.Name}");
-    }
-
-    // Copied from Harmony.PatchProcessor
-    public static MethodBase GetMethod(Type type, string methodName, MethodType methodType, Type[] args)
-    {
-        if (type == null) return null;
-
-        switch (methodType)
-        {
-            case MethodType.Normal:
-                if (methodName.NullOrEmpty())
-                    return null;
-                return AccessTools.DeclaredMethod(type, methodName, args);
-
-            case MethodType.Getter:
-                if (methodName.NullOrEmpty())
-                    return AccessTools.DeclaredIndexerGetter(type, args);
-                return AccessTools.DeclaredPropertyGetter(type, methodName);
-
-            case MethodType.Setter:
-                if (methodName.NullOrEmpty())
-                    return AccessTools.DeclaredIndexerSetter(type, args);
-                return AccessTools.DeclaredPropertySetter(type, methodName);
-
-            case MethodType.Constructor:
-                return AccessTools.DeclaredConstructor(type, args);
-
-            case MethodType.StaticConstructor:
-                return AccessTools
-                    .GetDeclaredConstructors(type)
-                    .FirstOrDefault(c => c.IsStatic);
-
-            case MethodType.Enumerator:
-                if (methodName.NullOrEmpty())
-                    return null;
-                return AccessTools.EnumeratorMoveNext(AccessTools.DeclaredMethod(type, methodName, args));
-
-            case MethodType.Async:
-                if (methodName.NullOrEmpty())
-                    return null;
-                return AccessTools.AsyncMoveNext(AccessTools.DeclaredMethod(type, methodName, args));
-        }
-
-        return null;
     }
 
     private static string After(this string s, char c)
