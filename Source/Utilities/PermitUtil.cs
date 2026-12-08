@@ -17,35 +17,31 @@ public static class PermitUtil
 
     static PermitUtil()
     {
-        StoneDropType = AccessTools.TypeByName("VFEEmpire.RoyalTitlePermitWorker_Stone");
-        if (StoneDropType == null)
+        var type = AccessTools.TypeByName("VFEEmpire.RoyalTitlePermitWorker_Stone");
+        if (type == null)
             return;
 
-        if (!typeof(RoyalTitlePermitWorker_Targeted).IsAssignableFrom(StoneDropType))
+        if (!typeof(RoyalTitlePermitWorker_Targeted).IsAssignableFrom(type))
         {
-            StoneDropType = null;
             Log.Warning($"[{AutoPermitsModCore.ModName}] - VFEEmpire.RoyalTitlePermitWorker_Stone is not a subtype of {nameof(RoyalTitlePermitWorker_Targeted)}");
+            return;
         }
-        else
+
+        var field = AccessTools.Field(type, "faction");
+        if (field == null || field.IsStatic || !typeof(Faction).IsAssignableFrom(field.FieldType))
         {
-            var field = AccessTools.Field(StoneDropType, "faction");
-            if (field != null && !field.IsStatic && typeof(Faction).IsAssignableFrom(field.FieldType))
-            {
-                try
-                {
-                    StoneDropFactionField = AccessTools.FieldRefAccess<RoyalTitlePermitWorker_Targeted, Faction>(field);
-                }
-                catch (Exception e)
-                {
-                    StoneDropType = null;
-                    Log.Warning($"[{AutoPermitsModCore.ModName}] - VFEEmpire.RoyalTitlePermitWorker_Stone caused an exception when accessing faction field:\n{e}");
-                }
-            }
-            else
-            {
-                StoneDropType = null;
-                Log.Warning($"[{AutoPermitsModCore.ModName}] - VFEEmpire.RoyalTitlePermitWorker_Stone is not a faction field, or it's static/of incorrect type.");
-            }
+            Log.Warning($"[{AutoPermitsModCore.ModName}] - VFEEmpire.RoyalTitlePermitWorker_Stone is not a faction field, or it's static/of incorrect type.");
+            return;
+        }
+
+        try
+        {
+            StoneDropFactionField = AccessTools.FieldRefAccess<RoyalTitlePermitWorker_Targeted, Faction>(field);
+            StoneDropType = type;
+        }
+        catch (Exception e)
+        {
+            Log.Warning($"[{AutoPermitsModCore.ModName}] - VFEEmpire.RoyalTitlePermitWorker_Stone caused an exception when accessing faction field:\n{e}");
         }
     }
 
