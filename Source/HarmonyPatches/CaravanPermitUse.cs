@@ -18,12 +18,13 @@ public static class CaravanPermitUse
 
         // Each call covers the ticks (now - delta, now], so only trigger if the cooldown ended within that range.
         // This results in exactly 1 attempt per cooldown, and never while the permit is still on cooldown.
+        var ticksGame = Find.TickManager.TicksGame;
         foreach (var permit in __instance.AllFactionPermits)
         {
-            if (permit.LastUsedTick <= 0)
+            if (permit.LastUsedTick <= 0 || !permit.AutoUse())
                 continue;
 
-            var ticksSinceCooldownEnd = Find.TickManager.TicksGame - permit.LastUsedTick - permit.Permit.CooldownTicks;
+            var ticksSinceCooldownEnd = ticksGame - permit.LastUsedTick - permit.Permit.CooldownTicks;
             if (ticksSinceCooldownEnd >= 0 && ticksSinceCooldownEnd < delta)
                 permit.TryTriggerPermit(__instance.pawn);
         }
