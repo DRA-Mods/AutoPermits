@@ -86,6 +86,10 @@ public static class PermitUtil
     {
         if (permit.OnCooldown || !permit.AutoUse() || pawn.royalty == null || pawn.Downed || pawn.IsSlave || pawn.IsQuestLodger())
             return false;
+        // Vanilla only shows the call aid gizmo for IsColonistPlayerControlled pawns. Same check, minus Spawned (to allow caravans),
+        // and minus its slave exception, since slaves can't call aid anyway.
+        if (!pawn.IsColonist || pawn.MentalStateDef != null || pawn.HostFaction != null)
+            return false;
         // Like vanilla, don't allow calling aid from a hostile faction
         if (permit.Faction == null || permit.Faction.HostileTo(Faction.OfPlayer))
             return false;
@@ -105,7 +109,7 @@ public static class PermitUtil
             return true;
         }
 
-        if (pawn.Map == null || !pawn.Spawned)
+        if (!pawn.Spawned)
             return false;
         var map = pawn.Map;
         if (pawn.royalty.UsePermitsOnColonyMapsOnly() && map.ParentFaction != Faction.OfPlayerSilentFail)
