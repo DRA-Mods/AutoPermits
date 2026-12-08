@@ -52,14 +52,20 @@ public static class PermitUtil
     [InjectedField(Default = false)]
     public static extern ref bool AutoUse(this FactionPermit permit);
 
+    private static bool IsStoneDropWorker(RoyalTitlePermitWorker worker) => StoneDropType?.IsInstanceOfType(worker) == true;
+
     public static bool IsResourcePermit(this FactionPermit permit)
-    {
-        if (permit.Permit.Worker is RoyalTitlePermitWorker_DropResources)
-            return true;
-        if (StoneDropType == null)
-            return false;
-        return StoneDropType.IsInstanceOfType(permit.Permit.Worker);
-    }
+        => permit.Permit.Worker is RoyalTitlePermitWorker_DropResources || IsStoneDropWorker(permit.Permit.Worker);
+
+    public static bool HasAnyResourcePermit(this Pawn_RoyaltyTracker royalty)
+        => royalty?.AllFactionPermits.Any(IsResourcePermit) == true;
+
+    // Only vanilla's resource drops can be sent to caravans, and only if the permit is usable on the world map
+    public static bool IsCaravanResourcePermit(this FactionPermit permit)
+        => permit.Permit.usableOnWorldMap && permit.Permit.Worker is RoyalTitlePermitWorker_DropResources;
+
+    public static bool HasAnyCaravanResourcePermit(this Pawn_RoyaltyTracker royalty)
+        => royalty?.AllFactionPermits.Any(IsCaravanResourcePermit) == true;
 
     public static void TryTriggerAllPermits(LookTargets singleTarget)
     {
