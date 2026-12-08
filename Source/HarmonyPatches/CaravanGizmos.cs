@@ -15,7 +15,7 @@ public static class CaravanGizmos
 
     private static Command_Action GetConfigureGizmo(Caravan caravan)
     {
-        if (caravan.IsPlayerControlled && caravan.PawnsListForReading.Any(pawn => pawn.royalty?.AllFactionPermits.Any(permit => permit.IsResourcePermit()) == true))
+        if (caravan.IsPlayerControlled && caravan.PawnsListForReading.Any(pawn => pawn.royalty.HasAnyCaravanResourcePermit()))
         {
             return new Command_Action
             {
@@ -34,7 +34,7 @@ public static class CaravanGizmos
 
         foreach (var pawn in caravan.PawnsListForReading)
         {
-            if (pawn.royalty?.AllFactionPermits.Any(p => p.IsResourcePermit()) == true)
+            if (pawn.royalty.HasAnyCaravanResourcePermit())
             {
                 list.Add(new FloatMenuOption(
                     "AP_AutoPermitForPawnOption".Translate(pawn.Named("PAWN")),

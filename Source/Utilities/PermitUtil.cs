@@ -97,10 +97,9 @@ public static class PermitUtil
         var caravan = pawn.GetCaravan();
         if (caravan != null)
         {
-            if (!pawn.royalty.UsePermitsOnCaravans() || !permit.Permit.usableOnWorldMap)
+            if (!pawn.royalty.UsePermitsOnCaravans() || !permit.IsCaravanResourcePermit())
                 return false;
-            if (permit.Permit.Worker is not RoyalTitlePermitWorker_DropResources caravanPermit)
-                return false;
+            var caravanPermit = (RoyalTitlePermitWorker_DropResources)permit.Permit.Worker;
 
             var mass = caravan.MassUsage + permit.Permit.royalAid.itemsToDrop.Sum(itemToDrop => itemToDrop.thingDef.BaseMass * itemToDrop.count);
             if (mass > caravan.MassCapacity)
@@ -126,7 +125,7 @@ public static class PermitUtil
 
         if (targetedPermit is RoyalTitlePermitWorker_DropResources resourcePermit)
             resourcePermit.faction = permit.Faction;
-        else if (StoneDropType != null && StoneDropType.IsInstanceOfType(targetedPermit))
+        else if (IsStoneDropWorker(targetedPermit))
             StoneDropFactionField(targetedPermit) = permit.Faction;
         else
             return false;
