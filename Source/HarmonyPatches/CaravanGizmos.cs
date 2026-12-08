@@ -42,13 +42,14 @@ public static class CaravanGizmos
             }
         }
 
-        if (list.Count != 1)
+        if (list.Count == 1)
+            list[0].action();
+        else
         {
-            if (list.Count <= 0)
+            if (list.Count == 0)
                 list.Add(new FloatMenuOption("AP_AutoPermitForPawnNoOptions".Translate(), null));
             Find.WindowStack.Add(new FloatMenu(list));
         }
-        else list[0].action();
 
         list.Clear();
         SimplePool<List<FloatMenuOption>>.Return(list);
