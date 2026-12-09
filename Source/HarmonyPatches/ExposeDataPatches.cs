@@ -20,6 +20,15 @@ public static class ExposePermitData
 {
     private static void Postfix(FactionPermit __instance)
     {
-        Scribe_Values.Look(ref __instance.AutoUse(), "autoPermitsAutoUse", false);
+        Scribe_Values.Look(ref __instance.AutoUse(), "autoPermitsAutoUseMode", AutoUseMode.Never);
+
+        // Older versions saved a bool instead, which matches the cooldown end mode
+        if (Scribe.mode == LoadSaveMode.LoadingVars && __instance.AutoUse() == AutoUseMode.Never)
+        {
+            var legacyAutoUse = false;
+            Scribe_Values.Look(ref legacyAutoUse, "autoPermitsAutoUse", false);
+            if (legacyAutoUse)
+                __instance.AutoUse() = AutoUseMode.OnCooldownEnd;
+        }
     }
 }

@@ -45,8 +45,8 @@ public static class PermitUtil
         }
     }
 
-    [InjectedField(Default = false)]
-    public static extern ref bool AutoUse(this FactionPermit permit);
+    [InjectedField(Default = AutoUseMode.Never)]
+    public static extern ref AutoUseMode AutoUse(this FactionPermit permit);
 
     private static bool IsStoneDropWorker(RoyalTitlePermitWorker worker) => StoneDropType?.IsInstanceOfType(worker) == true;
 
@@ -84,7 +84,7 @@ public static class PermitUtil
 
     public static bool TryTriggerPermit(this FactionPermit permit, Pawn pawn)
     {
-        if (permit.OnCooldown || !permit.AutoUse() || pawn.royalty == null || pawn.Downed || pawn.IsSlave || pawn.IsQuestLodger())
+        if (permit.OnCooldown || permit.AutoUse() == AutoUseMode.Never ||pawn.royalty == null || pawn.Downed || pawn.IsSlave || pawn.IsQuestLodger())
             return false;
         // Vanilla only shows the call aid gizmo for IsColonistPlayerControlled pawns. Same check, minus Spawned (to allow caravans),
         // and minus its slave exception, since slaves can't call aid anyway.

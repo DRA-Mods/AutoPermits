@@ -93,7 +93,7 @@ public class Dialog_ConfigureAutoPermits : Window
     {
         Widgets.BeginGroup(inRect);
 
-        Widgets.Label(GetRect(0, inRect), "AP_AutoPermitExplanation".Translate());
+        Widgets.Label(GetRect(0, inRect), "AP_AutoPermitModeExplanation".Translate());
 
         if (DrawSettingCheckbox(GetRect(SingleRowWithSpacingOffset, inRect), "AP_UseOnCaravan", royalPawn.royalty.UsePermitsOnCaravans(), out var value))
             SetUseOnCaravan(royalPawn, value);
@@ -154,19 +154,53 @@ public class Dialog_ConfigureAutoPermits : Window
     {
         if (ShouldDraw(pos, inRect))
         {
-            var prev = permit.AutoUse();
-            var value = prev;
+            var rect = GetRect(pos, inRect);
+            rect.SplitVertically(rect.width - ModeButtonWidth, out var labelRect, out var buttonRect);
 
-            Widgets.CheckboxLabeled(GetRect(pos, inRect), permit.Permit.LabelCap, ref value);
-            if (prev != value)
-                SetAutoPermitState(royalPawn, permit.Permit, permit.Faction, value);
+            Widgets.Label(labelRect, permit.Permit.LabelCap);
+
+            var current = permit.AutoUse();
+            if (Widgets.ButtonText(buttonRect, ModeLabel(current)))
+            {
+                var options = new List<FloatMenuOption>(AllModes.Length);
+                foreach (var mode in AllModes)
+                {
+                    // Capture the permit data, not the permit itself, in case it's removed before the option is picked
+                    var permitDef = permit.Permit;
+                    var faction = permit.Faction;
+                    options.Add(new FloatMenuOption(ModeLabel(mode), () => SetAutoPermitState(royalPawn, permitDef, faction, mode)));
+                }
+
+                Find.WindowStack.Add(new FloatMenu(options));
+            }
+
+            TooltipHandler.TipRegion(buttonRect, ModeTooltip(current));
         }
 
         pos += SingleRowOffset;
     }
 
+    // In the order they're shown in the float menu
+    private static readonly AutoUseMode[] AllModes = [AutoUseMode.WheneverPossible, AutoUseMode.OnCooldownEnd, AutoUseMode.Never];
+
+    private static string ModeLabel(AutoUseMode mode) => ("AP_AutoUseMode_" + mode).Translate();
+
+    private static string ModeTooltip(AutoUseMode mode) => ("AP_AutoUseMode_" + mode + "_Tooltip").Translate();
+
+    private static float ModeButtonWidth
+    {
+        get
+        {
+            // Wide enough for the longest label (in the current language), with some padding
+            var width = 0f;
+            foreach (var mode in AllModes)
+                width = Mathf.Max(width, ModeLabel(mode).GetWidthCached());
+            return width + 20f;
+        }
+    }
+
     [SyncMethod]
-    private static void SetAutoPermitState(Pawn pawn, RoyalTitlePermitDef permitDef, Faction faction, bool autoUsePermit)
+    private static void SetAutoPermitState(Pawn pawn, RoyalTitlePermitDef permitDef, Faction faction, AutoUseMode autoUsePermit)
     {
         // The usual sanity checks
         if (pawn?.royalty?.AllFactionPermits == null || permitDef == null || faction == null)
