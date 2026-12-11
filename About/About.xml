@@ -23,7 +23,7 @@ The auto-use of permits can be configured separately for each of your colonists,
 
 On top of deciding which permits will be used you can also decide if the permits will be used on caravans, as well as if they should only be used on player (non-quest) maps.
 
-The permits will only be used the moment their cooldown ends - assuming that your colonist would be able to call permits at the time (so they're conscious, not in cryptosleep casket, etc.) - so you'll need to use them for the first time, and then they'll be sent automatically afterwards. Please note, resources won't be sent to caravans if it would put them over their carry capacity.
+You can configure when the permits should be sent - only when cooldown ends (doesn't try again after failure), any time it's off-cooldown, or never. Permits will only be sent if your colonist would be able to call permits at the time (so they're conscious, not in cryptosleep casket, etc.). Please note, resources won't be sent to caravans if it would put them over their carry capacity.
 
 Should be compatible with:
 - Vanilla Factions Expanded - Empire - stone drop needed special handling
